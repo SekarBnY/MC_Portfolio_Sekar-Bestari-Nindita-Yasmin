@@ -1,9 +1,9 @@
 import { 
-  Flower2, ShieldCheck, Zap, Quote, BookOpen, 
-  Mic, Globe, Users, Sparkles, Star, FileText, 
-  Instagram, Linkedin, Mail, ArrowUpRight, ArrowDown 
+  Flower2, ShieldCheck, Zap, Quote, 
+  FileText, Instagram, Linkedin, Mail, 
+  ArrowUpRight, ArrowDown 
 } from 'lucide-react';
-import { type EventEntry } from '../App';
+import { type EventEntry } from '../firebase';
 
 interface ProfileProps {
   events: EventEntry[];
@@ -12,13 +12,15 @@ interface ProfileProps {
 export default function Profile({ events }: ProfileProps) {
   // --- Dynamic Statistics ---
   
-  // Total number of unique records
+  // 1. Number of events: Total count of records
   const totalEngagements = events.length;
   
-  // Cumulative audience across all public events
-  const totalAudience = events.reduce((acc, event) => acc + (event.audienceCount || 0), 0);
+  // 2. Audience counts: Sum of audienceCount field across public records
+  const totalAudience = events
+    .filter(e => e.visibility === 'public')
+    .reduce((acc, event) => acc + (event.audienceCount || 0), 0);
   
-  // Calculated Professional Foundation (Years active since 2024)
+  // 3. Years of doing: Calculated tenure starting from 2024
   const startYear = 2024;
   const currentYear = new Date().getFullYear();
   const yearsActive = Math.max(1, currentYear - startYear);
@@ -35,8 +37,7 @@ export default function Profile({ events }: ProfileProps) {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 items-center relative z-10">
-          {/* Left Narrative */}
-          <div className="lg:col-span-7 space-y-12 text-left">
+          <div className="lg:col-span-7 space-y-12">
             <div className="flex items-center gap-4 text-indigo-600">
               <Flower2 size={24} />
               <span className="text-[10px] font-black uppercase tracking-[0.4em]">The Identity</span>
@@ -55,13 +56,13 @@ export default function Profile({ events }: ProfileProps) {
               </p>
             </div>
 
-            {/* DYNAMIC STATS DISPLAY */}
+            {/* DYNAMIC METRICS DISPLAY */}
             <div className="flex flex-wrap gap-x-16 gap-y-8 pt-4">
               <div className="space-y-1">
                 <span className="block font-black text-3xl md:text-4xl tracking-tighter uppercase text-indigo-600">
                   {totalEngagements}+
                 </span>
-                <span className="block text-[8px] font-bold uppercase tracking-widest text-slate-300 italic">Total Engagements</span>
+                <span className="block text-[8px] font-bold uppercase tracking-widest text-slate-300 italic">Number of Events</span>
               </div>
               <div className="space-y-1">
                 <span className="block font-black text-3xl md:text-4xl tracking-tighter uppercase">
@@ -73,15 +74,15 @@ export default function Profile({ events }: ProfileProps) {
                 <span className="block font-black text-3xl md:text-4xl tracking-tighter uppercase">
                   {yearsActive}Yrs
                 </span>
-                <span className="block text-[8px] font-bold uppercase tracking-widest text-slate-300 italic">Professional Foundation</span>
+                <span className="block text-[8px] font-bold uppercase tracking-widest text-slate-300 italic">Professional tenure</span>
               </div>
             </div>
           </div>
 
-          {/* Identity Card */}
+          {/* Personal Branding Card */}
           <div className="lg:col-span-5 flex justify-center lg:justify-end">
             <div className="w-full max-w-sm bg-white p-8 rounded-[3.5rem] shadow-2xl border border-slate-50 relative group">
-               <div className="aspect-square rounded-[2.5rem] overflow-hidden mb-8 shadow-inner bg-slate-100 border-4 border-slate-50 text-center">
+               <div className="aspect-square rounded-[2.5rem] overflow-hidden mb-8 shadow-inner bg-slate-100 border-4 border-slate-50">
                   <img 
                     src={profileImageUrl} 
                     className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700" 
@@ -165,86 +166,6 @@ export default function Profile({ events }: ProfileProps) {
         ))}
       </section>
 
-      {/* Service Registry */}
-      <section className="space-y-16">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-slate-100 pb-12 text-left">
-           <div className="space-y-4">
-              <span className="text-[10px] font-black uppercase tracking-[0.4em] text-indigo-600">The Registry</span>
-              <h2 className="text-5xl font-black italic uppercase tracking-tighter">Service Offerings.</h2>
-           </div>
-           <p className="text-slate-400 font-medium max-w-xs text-sm">Specialized facilitation models tailored for distinct institutional requirements.</p>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-           {[
-             { label: "Academic Symposiums", icon: <BookOpen size={20} />, features: ["Panel Management", "Keynote Intro", "Q&A Curation"] },
-             { label: "Institutional Ceremonies", icon: <Mic size={20} />, features: ["Protocol Adherence", "Award Conferment", "Official Emceeing"] },
-             { label: "Strategic Workshops", icon: <Users size={20} />, features: ["Group Facilitation", "Outcome Summaries", "Dynamic Exercises"] },
-             { label: "International Forums", icon: <Globe size={20} />, features: ["Diplomatic Tone", "Multi-cultural Agility", "Live Synthesis"] }
-           ].map((service, idx) => (
-             <div key={idx} className="group p-10 bg-white border border-slate-100 rounded-[2.5rem] hover:border-indigo-600 transition-all duration-500 shadow-sm hover:shadow-xl text-left">
-                <div className="flex items-center justify-between mb-8">
-                  <div className="w-14 h-14 rounded-2xl bg-slate-50 flex items-center justify-center group-hover:bg-indigo-600 group-hover:text-white transition-all">{service.icon}</div>
-                  <span className="text-[10px] font-black uppercase tracking-widest text-slate-200">Model 0{idx + 1}</span>
-                </div>
-                <h4 className="text-3xl font-black italic uppercase tracking-tighter mb-6">{service.label}</h4>
-                <div className="flex flex-wrap gap-3">
-                  {service.features.map((f, i) => (<span key={i} className="px-4 py-2 bg-slate-50 rounded-full text-[9px] font-black uppercase tracking-widest text-slate-400 group-hover:bg-indigo-50 group-hover:text-indigo-600 transition-all">{f}</span>))}
-                </div>
-             </div>
-           ))}
-        </div>
-      </section>
-
-      {/* Endorsement Section */}
-      <section className="bg-slate-950 rounded-[4rem] md:rounded-[5rem] p-10 md:p-24 text-white relative overflow-hidden shadow-3xl text-left">
-         <div className="absolute top-0 right-0 w-[40%] h-full opacity-[0.03] pointer-events-none"><Flower2 size={400} className="rotate-45" /></div>
-         <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 relative z-10">
-            <div className="lg:col-span-5 space-y-10 text-left">
-               <div className="space-y-4">
-                  <span className="text-[10px] font-black uppercase tracking-[0.5em] text-indigo-400">Registry Endorsement</span>
-                  <h2 className="text-5xl md:text-7xl font-black italic uppercase tracking-tighter leading-[0.9]">Leave a <br />Legacy.</h2>
-               </div>
-               <p className="text-slate-400 text-lg md:text-xl font-medium leading-relaxed max-w-md">Partners and event organizers are invited to validate our professional engagement and share institutional feedback.</p>
-               <div className="flex flex-wrap gap-6 text-[10px] font-black uppercase tracking-[0.4em] text-indigo-300">
-                  <span className="flex items-center gap-2"><Sparkles size={14}/> Verified Feedback</span>
-                  <span className="flex items-center gap-2"><Globe size={14}/> Quality Registry</span>
-               </div>
-            </div>
-
-            <div className="lg:col-span-7 bg-white/[0.03] border border-white/10 rounded-[3rem] p-8 md:p-12 backdrop-blur-sm text-left text-white">
-               <form className="space-y-6">
-                  <div className="space-y-2">
-                    <label className="text-[9px] font-black uppercase tracking-widest text-slate-500 ml-2">Identifying Body</label>
-                    <input placeholder="Client Name / Organization" className="w-full bg-white/5 border border-white/10 rounded-2xl px-6 py-5 outline-none focus:ring-2 focus:ring-indigo-500/50 font-bold text-white placeholder:text-slate-700 transition-all" />
-                  </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="space-y-2">
-                      <label className="text-[9px] font-black uppercase tracking-widest text-slate-500 ml-2">Engagement Title</label>
-                      <input placeholder="Event Title" className="w-full bg-white/5 border border-white/10 rounded-2xl px-6 py-5 outline-none focus:ring-2 focus:ring-indigo-500/50 font-bold text-white placeholder:text-slate-700 transition-all" />
-                    </div>
-                    <div className="space-y-2 text-left">
-                      <label className="text-[9px] font-black uppercase tracking-widest text-slate-500 ml-2">Service Evaluation</label>
-                      <div className="h-[62px] bg-white/5 border border-white/10 rounded-2xl px-6 flex items-center justify-between">
-                        <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Rating</span>
-                        <div className="flex gap-1.5">
-                          {[1, 2, 3, 4, 5].map((star) => (<Star key={star} size={16} className="text-indigo-400 fill-indigo-400 cursor-pointer" />))}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="space-y-2">
-                    <label className="text-[9px] font-black uppercase tracking-widest text-slate-500 ml-2">Institutional Narrative</label>
-                    <textarea placeholder="Professional Feedback & Testimonial" className="w-full bg-white/5 border border-white/10 rounded-2xl px-6 py-5 outline-none focus:ring-2 focus:ring-indigo-500/50 font-medium h-40 resize-none text-white placeholder:text-slate-700 transition-all" />
-                  </div>
-                  <button type="button" className="w-full py-6 bg-indigo-600 rounded-2xl font-black uppercase italic tracking-widest hover:bg-indigo-500 transition-all shadow-xl flex items-center justify-center gap-3 group">
-                    <Sparkles size={18} /> Synchronize Endorsement
-                  </button>
-               </form>
-            </div>
-         </div>
-      </section>
-
-      {/* Visual Break */}
       <section className="h-64 rounded-[4rem] bg-indigo-900 flex items-center justify-center relative overflow-hidden">
          <div className="relative flex flex-col items-center gap-4 text-white">
             <ArrowDown className="animate-bounce" size={32} />
