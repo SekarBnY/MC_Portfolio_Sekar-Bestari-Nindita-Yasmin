@@ -1,0 +1,45 @@
+@import "tailwindcss";
+
+/* Protocol & Bloom | Global Styles
+  We use Tailwind v4's simplified import here.
+*/
+
+@layer base {
+  :root {
+    --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+
+  html {
+    /* Ensures smooth transitions between sections */
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    /* The 'FCFBFA' color provides that premium, high-end editorial feel */
+    @apply bg-[#FCFBFA] text-slate-900;
+    font-family: var(--font-sans);
+  }
+
+  /* Custom selection color to match your branding */
+  ::selection {
+    @apply bg-indigo-100 text-indigo-900;
+  }
+}
+
+/* Custom utility for the 'reveal' animation used in the Archive */
+.reveal {
+  animation: reveal 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
